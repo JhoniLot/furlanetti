@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { readDb, writeDb } from "@/lib/store";
 import {
   CallRegistration,
+  CommercialDeal,
   HomeConfig,
   OpportunityInvite,
   ProductionItem,
@@ -128,6 +129,32 @@ export async function POST(req: NextRequest) {
   if (action === "update_production") {
     db.productions = db.productions.map((p) =>
       p.id === payload.id ? { ...p, ...payload } : p
+    );
+    writeDb(db);
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "create_deal") {
+    const newDeal: CommercialDeal = {
+      id: `COM-${Math.floor(400 + Math.random() * 599)}`,
+      client: payload.client || "Novo cliente",
+      origin: payload.origin || "Site Público",
+      type: payload.type || "parceria",
+      value: Number(payload.value) || 0,
+      stage: "proposta",
+      responsible: payload.responsible || "Caio",
+      updatedAt: new Date().toISOString().slice(0, 10),
+    };
+    db.commercialDeals.unshift(newDeal);
+    writeDb(db);
+    return NextResponse.json({ ok: true, item: newDeal });
+  }
+
+  if (action === "update_deal") {
+    db.commercialDeals = db.commercialDeals.map((d) =>
+      d.id === payload.id
+        ? { ...d, ...payload, updatedAt: new Date().toISOString().slice(0, 10) }
+        : d
     );
     writeDb(db);
     return NextResponse.json({ ok: true });

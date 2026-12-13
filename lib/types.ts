@@ -85,9 +85,62 @@ export interface ProductionItem {
   createdAt: string;
 }
 
+export interface ChannelMetric {
+  id: string;
+  channel: "Instagram" | "YouTube" | "LinkedIn" | "TikTok" | "SocialBlade";
+  followers: number;
+  growth30d: string;
+  reachOrViews: number;
+  engagementRate: string;
+  lastUpdated: string;
+  sourceNote: string;
+}
+
+export type DealStage =
+  | "proposta"
+  | "aprovacao"
+  | "contrato"
+  | "entrega"
+  | "pagamento"
+  | "concluido";
+
+export interface CommercialDeal {
+  id: string;
+  client: string;
+  origin: string;
+  type: InviteType;
+  value: number;
+  stage: DealStage;
+  responsible: string;
+  updatedAt: string;
+}
+
+export interface PaidMediaCampaign {
+  id: string;
+  name: string;
+  platform: "Instagram" | "YouTube";
+  objective: string;
+  investment: number;
+  ctr: string;
+  cpc: string;
+  registrations: number;
+}
+
+export interface FurlaNewsMetric {
+  edition: string;
+  date: string;
+  inviteClicks: number;
+  newMembers: number;
+  totalBase: number;
+}
+
 export interface HubDatabase {
   homeConfig: HomeConfig;
   calls: CallRegistration[];
   invites: OpportunityInvite[];
   productions: ProductionItem[];
+  channelMetrics: ChannelMetric[];
+  commercialDeals: CommercialDeal[];
+  paidMedia: PaidMediaCampaign[];
+  furlaNews: FurlaNewsMetric[];
 }

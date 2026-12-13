@@ -115,5 +115,100 @@
       "channel": "YouTube",
       "createdAt": "2026-12-13T08:00:00.000Z"
     }
+  ],
+  "channelMetrics": [
+    {
+      "id": "CH-IG",
+      "channel": "Instagram",
+      "followers": 148200,
+      "growth30d": "+4.2%",
+      "reachOrViews": 920400,
+      "engagementRate": "3.8%",
+      "lastUpdated": "2026-12-13 18:00",
+      "sourceNote": "Instagram Insights (Oficial)"
+    },
+    {
+      "id": "CH-YT",
+      "channel": "YouTube",
+      "followers": 64500,
+      "growth30d": "+2.9%",
+      "reachOrViews": 310200,
+      "engagementRate": "5.1% CTR",
+      "lastUpdated": "2026-12-13 18:00",
+      "sourceNote": "YouTube Studio"
+    },
+    {
+      "id": "CH-LI",
+      "channel": "LinkedIn",
+      "followers": 38900,
+      "growth30d": "+6.1%",
+      "reachOrViews": 145000,
+      "engagementRate": "4.4%",
+      "lastUpdated": "2026-12-13 17:30",
+      "sourceNote": "Registro manual / Perfil"
+    },
+    {
+      "id": "CH-SB",
+      "channel": "SocialBlade",
+      "followers": 148200,
+      "growth30d": "+5.900 seg.",
+      "reachOrViews": 0,
+      "engagementRate": "Nota B+",
+      "lastUpdated": "2026-12-13 12:00",
+      "sourceNote": "Referência externa histórica"
+    }
+  ],
+  "commercialDeals": [
+    {
+      "id": "COM-401",
+      "client": "Fintech Atlas",
+      "origin": "WhatsApp Coordenação",
+      "type": "parceria",
+      "value": 25000,
+      "stage": "proposta",
+      "responsible": "Caio",
+      "updatedAt": "2026-12-13"
+    },
+    {
+      "id": "COM-402",
+      "client": "Congresso Gestão 360",
+      "origin": "Site Público",
+      "type": "palestra",
+      "value": 18000,
+      "stage": "contrato",
+      "responsible": "Caio",
+      "updatedAt": "2026-12-12"
+    }
+  ],
+  "paidMedia": [
+    {
+      "id": "ADS-01",
+      "name": "Captação Ligações — Reels Corte #38",
+      "platform": "Instagram",
+      "objective": "Inscrições ManyChat",
+      "investment": 1800,
+      "ctr": "2.4%",
+      "cpc": "R$ 0,85",
+      "registrations": 94
+    },
+    {
+      "id": "ADS-02",
+      "name": "Distribuição Episódio Longo #40",
+      "platform": "YouTube",
+      "objective": "Visualizações + Inscritos",
+      "investment": 1200,
+      "ctr": "4.1%",
+      "cpc": "R$ 0,42",
+      "registrations": 31
+    }
+  ],
+  "furlaNews": [
+    {
+      "edition": "Edição #48 — Operação de Conteúdo",
+      "date": "2026-12-10",
+      "inviteClicks": 184,
+      "newMembers": 62,
+      "totalBase": 4890
+    }
   ]
 }

@@ -5,12 +5,20 @@ import Link from "next/link";
 import {
   AuthorizationStatus,
   CallStatus,
+  DealStage,
   HubDatabase,
   ProductionStatus,
   UserRole,
 } from "@/lib/types";
 
-type HubTab = "calls" | "invites" | "production" | "cms";
+type HubTab =
+  | "summary"
+  | "calls"
+  | "invites"
+  | "production"
+  | "kpis"
+  | "commercial"
+  | "cms";
 
 export default function HubPage() {
   const [db, setDb] = useState<HubDatabase | null>(null);
@@ -29,6 +37,11 @@ export default function HubPage() {
   const [prodFront, setProdFront] = useState<"Ligacoes" | "Podcast" | "Palestra" | "Reels">("Ligacoes");
   const [prodResp, setProdResp] = useState("Editor Dedicado");
   const [prodChannel, setProdChannel] = useState<"Instagram" | "YouTube" | "TikTok" | "LinkedIn">("Instagram");
+
+  // Novo negócio comercial
+  const [dealClient, setDealClient] = useState("");
+  const [dealOrigin, setDealOrigin] = useState("Site Público");
+  const [dealValue, setDealValue] = useState("");
 
   async function loadDb() {
     const res = await fetch("/api/hub", { cache: "no-store" });
@@ -139,9 +152,12 @@ export default function HubPage() {
         {/* Navegação de Abas */}
         <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
           {[
+            { id: "summary", label: "Resumo Semanal" },
             { id: "calls", label: "Programa de Ligações" },
             { id: "invites", label: "Convites & Parcerias" },
             { id: "production", label: "Produção & Drive" },
+            { id: "kpis", label: "KPIs & Mídia Paga" },
+            { id: "commercial", label: "Comercial & Receita" },
             { id: "cms", label: "Editor da Home (CMS)" },
           ].map((item) => (
             <button
@@ -157,6 +173,55 @@ export default function HubPage() {
             </button>
           ))}
         </div>
+
+        {/* ABA 0: RESUMO SEMANAL */}
+        {tab === "summary" && (
+          <section className="grid gap-6 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+              <h2 className="text-base font-semibold text-white">
+                Itens que exigem ação ({role})
+              </h2>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-amber-200">
+                  <strong>{pendingAuthCount}</strong> inscrição(ões) com autorização pendente antes da gravação/publicação.
+                </li>
+                <li className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-emerald-200">
+                  <strong>{pendingInvitesCount}</strong> convite(s) aguardando decisão do Rafael pelo celular.
+                </li>
+                <li className="rounded-lg border border-sky-500/30 bg-sky-500/10 p-3 text-sky-200">
+                  <strong>
+                    {db.productions.filter((p) => p.status === "revisao_humana").length}
+                  </strong>{" "}
+                  peça(s) em revisão humana aguardando liberação para publicação.
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+              <h2 className="text-base font-semibold text-white">
+                Resumo de Receita & Negociação
+              </h2>
+              <div className="mt-4 grid grid-cols-2 gap-4">
+                <div className="rounded-lg bg-slate-950 p-4">
+                  <p className="text-xs text-slate-400">Em negociação</p>
+                  <p className="mt-1 text-xl font-bold text-white">
+                    R${" "}
+                    {(db.commercialDeals || [])
+                      .filter((d) => d.stage !== "concluido")
+                      .reduce((acc, d) => acc + d.value, 0)
+                      .toLocaleString("pt-BR")}
+                  </p>
+                </div>
+                <div className="rounded-lg bg-slate-950 p-4">
+                  <p className="text-xs text-slate-400">Base Furla News</p>
+                  <p className="mt-1 text-xl font-bold text-emerald-400">
+                    {(db.furlaNews?.[0]?.totalBase || 0).toLocaleString("pt-BR")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ABA 1: LIGAÇÕES */}
         {tab === "calls" && (
@@ -465,6 +530,158 @@ export default function HubPage() {
                       <option value="publicado">05_Publicados</option>
                     </select>
                   </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ABA 5: KPIs & MÍDIA PAGA */}
+        {tab === "kpis" && (
+          <section className="space-y-6">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(db.channelMetrics || []).map((m) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-white">
+                      {m.channel}
+                    </span>
+                    <span className="text-xs text-emerald-400">
+                      {m.growth30d}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-2xl font-bold text-white">
+                    {m.followers.toLocaleString("pt-BR")}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Alcance/Views: {m.reachOrViews.toLocaleString("pt-BR")} •{" "}
+                    {m.engagementRate}
+                  </p>
+                  <p className="mt-2 border-t border-slate-800 pt-2 text-[11px] text-slate-500">
+                    Fonte: {m.sourceNote} ({m.lastUpdated})
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+              <h3 className="mb-3 text-sm font-semibold text-white">
+                Mídia Paga (Instagram & YouTube)
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-300">
+                  <thead className="border-b border-slate-800 text-slate-400">
+                    <tr>
+                      <th className="py-2">Campanha</th>
+                      <th className="py-2">Plataforma</th>
+                      <th className="py-2">Investimento</th>
+                      <th className="py-2">CTR / CPC</th>
+                      <th className="py-2">Inscrições</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800">
+                    {(db.paidMedia || []).map((ad) => (
+                      <tr key={ad.id}>
+                        <td className="py-2.5 font-medium text-white">
+                          {ad.name}
+                        </td>
+                        <td className="py-2.5">{ad.platform}</td>
+                        <td className="py-2.5">
+                          R$ {ad.investment.toLocaleString("pt-BR")}
+                        </td>
+                        <td className="py-2.5">
+                          {ad.ctr} / {ad.cpc}
+                        </td>
+                        <td className="py-2.5 text-emerald-400">
+                          {ad.registrations}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* ABA 6: COMERCIAL & RECEITA */}
+        {tab === "commercial" && (
+          <section className="space-y-6">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                postAction("create_deal", {
+                  client: dealClient,
+                  origin: dealOrigin,
+                  value: dealValue,
+                });
+                setDealClient("");
+                setDealValue("");
+              }}
+              className="grid gap-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:grid-cols-4"
+            >
+              <input
+                required
+                value={dealClient}
+                onChange={(e) => setDealClient(e.target.value)}
+                placeholder="Cliente / Marca"
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+              <input
+                value={dealOrigin}
+                onChange={(e) => setDealOrigin(e.target.value)}
+                placeholder="Origem (Site, Direct, LinkedIn...)"
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+              <input
+                required
+                type="number"
+                value={dealValue}
+                onChange={(e) => setDealValue(e.target.value)}
+                placeholder="Valor (R$)"
+                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+              >
+                + Nova Oportunidade
+              </button>
+            </form>
+
+            <div className="grid gap-4">
+              {(db.commercialDeals || []).map((deal) => (
+                <div
+                  key={deal.id}
+                  className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4"
+                >
+                  <div>
+                    <h3 className="font-semibold text-white">{deal.client}</h3>
+                    <p className="text-xs text-slate-400">
+                      Origem: {deal.origin} • Valor: R${" "}
+                      {deal.value.toLocaleString("pt-BR")}
+                    </p>
+                  </div>
+                  <select
+                    value={deal.stage}
+                    onChange={(e) =>
+                      postAction("update_deal", {
+                        id: deal.id,
+                        stage: e.target.value as DealStage,
+                      })
+                    }
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                  >
+                    <option value="proposta">Proposta</option>
+                    <option value="aprovacao">Aprovação</option>
+                    <option value="contrato">Contrato</option>
+                    <option value="entrega">Entrega</option>
+                    <option value="pagamento">Pagamento</option>
+                    <option value="concluido">Concluído</option>
+                  </select>
                 </div>
               ))}
             </div>
